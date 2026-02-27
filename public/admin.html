@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灯谜管理后台</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 登录页 -->
+        <div class="login-page" id="loginPage">
+            <div class="login-card">
+                <h1>🧩 灯谜管理后台</h1>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">登录</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 管理页面 -->
+        <div class="admin-page" id="adminPage" style="display: none;">
+            <header class="header">
+                <h1>🧩 灯谜管理后台</h1>
+                <button class="btn btn-small" onclick="handleLogout()">退出登录</button>
+            </header>
+
+            <!-- Tab 切换 -->
+            <div class="tab-bar">
+                <div class="tab-item active" data-tab="riddles" onclick="switchTab('riddles')">题目管理</div>
+                <div class="tab-item" data-tab="attempts" onclick="switchTab('attempts')">答题记录</div>
+            </div>
+
+            <!-- 题目管理 -->
+            <div class="tab-content" id="riddlesTab">
+                <div class="stats-card" id="riddleStats"></div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="showAddRiddleModal()">+ 添加题目</button>
+                    <button class="btn btn-warning" onclick="initRiddles()">初始化题目</button>
+                </div>
+
+                <div class="list" id="riddleList"></div>
+            </div>
+
+            <!-- 答题记录 -->
+            <div class="tab-content" id="attemptsTab" style="display: none;">
+                <div class="stats-card" id="attemptStats"></div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="exportAttempts()">导出记录</button>
+                    <button class="btn btn-danger" onclick="clearAllAttempts()">清空所有</button>
+                </div>
+
+                <div class="list" id="attemptList"></div>
+            </div>
+        </div>
+
+        <!-- 题目编辑弹窗 -->
+        <div class="modal" id="riddleModal" style="display: none;">
+            <div class="modal-mask" onclick="hideRiddleModal()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">添加题目</h2>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>题目 *</label>
+                        <textarea id="editQuestion" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>答案 *</label>
+                        <input type="text" id="editAnswer" required>
+                    </div>
+                    <div class="form-group">
+                        <label>提示</label>
+                        <textarea id="editHint" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>解析</label>
+                        <textarea id="editExplanation" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>类型</label>
+                        <input type="text" id="editType" value="字谜">
+                    </div>
+                    <div class="form-group">
+                        <label>难度 (1-5)</label>
+                        <input type="number" id="editDifficulty" min="1" max="5" value="2">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn" onclick="hideRiddleModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveRiddle()">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 详情弹窗 -->
+        <div class="modal" id="detailModal" style="display: none;">
+            <div class="modal-mask" onclick="hideDetailModal()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>答题详情</h2>
+                </div>
+                <div class="modal-body" id="detailContent"></div>
+                <div class="modal-footer">
+                    <button class="btn" onclick="hideDetailModal()">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载提示 -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>加载中...</p>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

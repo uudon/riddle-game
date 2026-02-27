@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>猜灯谜 - 海航信息祝各位同仁元宵节快乐</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部装饰 -->
+        <div class="header-decoration">
+            <div class="lantern left">
+                <div class="lantern-body"></div>
+                <div class="lantern-tassel"></div>
+            </div>
+            <div class="title-section">
+                <h1 class="main-title">海航信息元宵猜灯谜</h1>
+                <p class="subtitle">猜灯谜 · 赢好礼</p>
+            </div>
+            <div class="lantern right">
+                <div class="lantern-body"></div>
+                <div class="lantern-tassel"></div>
+            </div>
+        </div>
+
+        <!-- 用户名输入 -->
+        <div class="modal" id="userNameModal">
+            <div class="modal-mask"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>欢迎参加海航信息元宵猜灯谜</h2>
+                    <p>请输入您的名字以便记录成绩</p>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="userNameInput" class="name-input" placeholder="请输入您的名字" maxlength="20">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="submitUserName()">开始游戏</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 状态栏 -->
+        <div class="status-bar" id="statusBar" style="display: none;">
+            <div class="status-item">
+                <span class="status-label">倒计时</span>
+                <span class="status-value timer" id="timer">10:00</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">进度</span>
+                <span class="status-value" id="progress">1 / 20</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">答对</span>
+                <span class="status-value correct" id="correctCount">0</span>
+            </div>
+        </div>
+
+        <!-- 灯谜卡片 -->
+        <div class="riddle-card" id="riddleCard" style="display: none;">
+            <div class="riddle-header">
+                <span class="riddle-number">第 <span id="questionNum">1</span> 题</span>
+                <span class="riddle-type" id="riddleType">字谜</span>
+            </div>
+
+            <div class="riddle-content">
+                <p class="riddle-text" id="questionText">题目加载中...</p>
+            </div>
+
+            <div class="hint-section" id="hintSection" style="display: none;">
+                <span class="hint-label">💡 提示：</span>
+                <span class="hint-text" id="hintText"></span>
+            </div>
+
+            <div class="answer-section">
+                <input type="text" id="answerInput" class="answer-input" placeholder="请输入答案（不会可跳过）">
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-skip" onclick="skipQuestion()">跳过</button>
+                <button class="btn btn-primary" onclick="submitAnswer()">提交答案</button>
+            </div>
+
+            <div class="hint-btn-container" id="hintBtnContainer">
+                <button class="hint-btn" onclick="showHint()">💡 获取提示</button>
+            </div>
+        </div>
+
+        <!-- 结果弹窗 -->
+        <div class="modal" id="resultModal" style="display: none;">
+            <div class="modal-mask"></div>
+            <div class="modal-content result-content">
+                <div class="modal-header" id="resultHeader">
+                    <h2 id="resultTitle">🏆 答题完成</h2>
+                </div>
+
+                <div class="modal-body">
+                    <div class="final-score">
+                        <span class="score-label">答对数量</span>
+                        <span class="score-value" id="finalScore">0 / 20</span>
+                        <span class="score-rank" id="finalRank" style="display: none;"></span>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-value" id="statCorrect">0</span>
+                            <span class="stat-label">答对</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="statWrong">0</span>
+                            <span class="stat-label">答错</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="statSkipped">0</span>
+                            <span class="stat-label">跳过</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="statTime">00:00</span>
+                            <span class="stat-label">用时</span>
+                        </div>
+                    </div>
+
+                    <div class="wrong-answers-section" id="wrongSection" style="display: none;">
+                        <h3>❌ 错题解析</h3>
+                        <div id="wrongList"></div>
+                    </div>
+
+                    <div class="skipped-section" id="skippedSection" style="display: none;">
+                        <h3>⏭️ 跳过的题目</h3>
+                        <div id="skippedList"></div>
+                    </div>
+
+                    <div class="rankings-section" id="rankingsSection">
+                        <h3>🏅 排行榜（前10名）</h3>
+                        <div id="rankingsList"></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <!-- 禁用再玩一次按钮，每个名字只能玩一次 -->
+                    <!-- <button class="btn" onclick="restartGame()">再玩一次</button> -->
+                    <button class="btn btn-primary" onclick="shareResult()">分享成绩</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载提示 -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>加载中...</p>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
