@@ -192,6 +192,9 @@ function skipQuestion() {
 
     gameState.skippedCount++;
 
+    // 更新跳过计数显示
+    document.getElementById('skippedCount').textContent = gameState.skippedCount;
+
     nextRiddle();
 }
 
